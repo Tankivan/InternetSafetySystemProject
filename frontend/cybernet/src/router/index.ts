@@ -15,7 +15,7 @@ const router = createRouter({
         {path: '/mode', name: 'mode', component: GameModeView},
         {path: '/game', name: 'game', component: GameSessionView},
         {path: '/result', name: 'result', component: ResultView},
-        {path: '/stastistic', name: 'stastistic', component: StatisticsView},
+        {path: '/statistics', name: 'statistics', component: StatisticsView},
         {path: '/settings', name: 'settings', component: SettingsView}
     ]
 })
