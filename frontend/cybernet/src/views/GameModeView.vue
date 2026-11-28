@@ -42,7 +42,13 @@ const roleTitle = computed(() => {
 
 function selectMode(mode: GameMode) {
     userStore.setMode(mode)
-    router.push('/game')
+    if (mode === 'minigame') {
+        router.push('/minigame')
+    } else if (mode === 'time') {
+        router.push('/time')
+    } else {
+        router.push('/game')   
+    }
 }
 </script>
 

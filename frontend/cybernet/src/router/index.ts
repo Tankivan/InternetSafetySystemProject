@@ -6,6 +6,9 @@ import GameSessionView from "../views/GameSessionView.vue"
 import ResultView from "../views/ResultView.vue"
 import StatisticsView from "../views/StatisticsView.vue"
 import SettingsView from "../views/SettingsView.vue"
+import MinigamesView from "../views/MinigamesView.vue"
+import MinigameSessionView from "../views/MinigameSessionView.vue"
+import TimeTrialView from "../views/TimeTrialView.vue"
 
 const router = createRouter({
     history: createWebHistory(),
@@ -16,7 +19,10 @@ const router = createRouter({
         {path: '/game', name: 'game', component: GameSessionView},
         {path: '/result', name: 'result', component: ResultView},
         {path: '/statistics', name: 'statistics', component: StatisticsView},
-        {path: '/settings', name: 'settings', component: SettingsView}
+        {path: '/settings', name: 'settings', component: SettingsView},
+        { path: '/minigame', name: 'minigames', component: MinigamesView },
+        { path: '/minigame/:id', name: 'minigame', component: MinigameSessionView },
+        { path: '/time', name: 'timetrial', component: TimeTrialView },
     ]
 })
 
