@@ -24,11 +24,12 @@
 import { useRouter } from 'vue-router'
 import { minigames } from '../data/minigames'
 import { useMinigamesStore } from '../stores/minigamesStore'
-
+// TODO: backend — загрузить список мини-игр 
 const router = useRouter()
 const store = useMinigamesStore()
 
 function statusText(id: number): string {
+    // TODO: backend — загрузить прогресс и очки игрока 
     const status = store.getStatus(id)
     if (status === 'done') return `Пройдено (${store.getScore(id)} очков)`
     if (status === 'inprogress') return 'В процессе'

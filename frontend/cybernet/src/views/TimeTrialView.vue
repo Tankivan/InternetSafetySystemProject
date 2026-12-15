@@ -65,7 +65,7 @@ const secondsLeft = ref(startSeconds)
 const currentIndex = ref(0)
 const score = ref(0)
 let interval: ReturnType<typeof setInterval> | null = null
-
+// TODO: backend — получить лучшее время и рекорд
 const bestTime = ref<number | null>(loadNumber('timetrial-best'))
 const record = ref<number>(loadNumber('timetrial-record') ?? 0)
 
@@ -124,7 +124,8 @@ function finish(completed: boolean) {
     userStore.stopGameTimer()           // время попадёт в completionTime
 
     const timeUsed = startSeconds - Math.max(0, secondsLeft.value)
-
+    // TODO: backend — отправить результат испытания
+    
     // Рекорды испытания храним отдельно в localStorage
     if (completed) {
         if (bestTime.value === null || timeUsed < bestTime.value) {

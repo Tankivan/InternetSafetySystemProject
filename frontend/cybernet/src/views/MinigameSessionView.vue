@@ -70,6 +70,7 @@ const blankAnswers = reactive<Record<number, number>>({})
 
 onMounted(() => {
     if (game) store.setInProgress(game.id)
+    // TODO: backend — загрузить задания игры по id 
 })
 
 const currentItem = computed(() => {
@@ -117,6 +118,7 @@ function finishBlanks() {
 
 function done(score: number) {
     if (!game) return
+    // TODO: backend — отправить результат мини-игры
     store.finish(game.id, score)
     exit()
 }

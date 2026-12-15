@@ -18,6 +18,7 @@ export const useMinigamesStore = defineStore('minigames', () => {
     }
 
     function load() {
+        // TODO: backend — загружать прогресс с сервера вместо localStorage
         const raw = localStorage.getItem(STORAGE_KEY)
         if (!raw) return
         try {
@@ -43,6 +44,7 @@ export const useMinigamesStore = defineStore('minigames', () => {
     }
 
     function finish(id: number, score: number) {
+        // TODO: backend — сохранить результат на сервер
         progress.value[id] = { status: 'done', score }
         save()
     }
