@@ -26,9 +26,9 @@
                 </div>
                 
                 <div class="stat-item">
-                    <span>Пройдено уровней: {{ historyStore.getCompletedLevels() }}/25</span>
+                    <span>Пройдено уровней: {{ historyStore.getCompletedLevels() }}/{{ maxLevels }}</span>
                     <div class="progress-bar">
-                        <div class="progress-fill" :style="{width: Math.min(historyStore.getCompletedLevels() / 25 * 100, 100) + '%'}"></div>
+                        <div class="progress-fill" :style="{width: Math.min(historyStore.getCompletedLevels() / maxLevels * 100, 100) + '%'}"></div>
                     </div>            
                 </div>
                 <div class="stat-item">
@@ -60,6 +60,9 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHistoryStore } from '../stores/historyStore'
 import { useUserStore } from '../stores/userStore'
+import { scenarios } from '../data/scenarios'
+
+const maxLevels = computed(() => scenarios.length)
 
 const router = useRouter()
 const historyStore = useHistoryStore()

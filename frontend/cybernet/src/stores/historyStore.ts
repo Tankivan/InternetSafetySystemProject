@@ -10,6 +10,7 @@ export interface Attempt {
     errors: number
     time: string
     role: string
+    levelsCompleted: number
 }
 
 const STORAGE_KEY = 'game-history'
@@ -33,7 +34,9 @@ export const useHistoryStore = defineStore('history', () => {
     }
 
     function addAttempt(data: Omit<Attempt, 'id' | 'date'>) {
-        const lastId = attempts.value.length > 0 ? Math.max(...attempts.value.map(a => a.id)) : 0
+        const lastId = attempts.value.length > 0
+            ? Math.max(...attempts.value.map(a => a.id))
+            : 0
         const newAttempt: Attempt = {
             id: lastId + 1,
             date: new Date().toLocaleDateString('ru-RU'),
@@ -52,7 +55,10 @@ export const useHistoryStore = defineStore('history', () => {
     }
 
     function getCompletedLevels() {
-        return attempts.value.length
+        return attempts.value.reduce(
+            (sum, a) => sum + (a.levelsCompleted ?? 1),
+            0
+        )
     }
 
     function getRecentAttempts(count: number = 5) {
@@ -67,6 +73,6 @@ export const useHistoryStore = defineStore('history', () => {
         getTotalScore,
         getTotalErrors,
         getCompletedLevels,
-        getRecentAttempts    
+        getRecentAttempts
     }
 })

@@ -10,7 +10,7 @@
             <div class="line"></div>
         
             <div class="stats">
-                <p><strong>Уровень:</strong> Пройден</p>
+                <p><strong>Уровень:</strong> {{ userStore.currentLevel }}/{{ userStore.totalLevels }} — Пройден</p>
                 <p><strong>Время:</strong> {{ userStore.completionTime }}</p>
                 <p><strong>Ошибки:</strong> {{ userStore.errorsCount }}</p>
                 <p><strong>Достижения:</strong> Нет</p>
@@ -27,11 +27,33 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/userStore'
+import { useHistoryStore } from '../stores/historyStore'
 
 const router = useRouter()
 const userStore = useUserStore()
+const historyStore = useHistoryStore()
+
+function calculateScore() {
+    const base = 1000
+    const levelBonus = userStore.currentLevel * 200
+    const penalty = userStore.errorsCount * 100
+    return Math.max(0, base + levelBonus - penalty)
+}
+
+onMounted(() => {
+    historyStore.addAttempt({
+        mode: userStore.mode ?? 'story',
+        result: 'Пройден',
+        score: calculateScore(),
+        errors: userStore.errorsCount,
+        time: userStore.completionTime,
+        role: userStore.role ?? 'schoolboy',
+        levelsCompleted: userStore.currentLevel
+    })
+})
 
 function goToStatistics() {
     router.push('/statistics')
