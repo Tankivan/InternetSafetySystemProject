@@ -79,7 +79,7 @@ export class UserAPI extends Table {
     // JSON дата. Смотреть интерфейс выше. endpoint: /users
     async POST(endpoint: string = "/users/1", data: UserCreate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -121,7 +121,7 @@ export class UserAPI extends Table {
     // endpoint: /users/id. Интерфейс указан свыше.
     async PATCH(endpoint: string = "/users/1", data: UserUpdate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -140,7 +140,7 @@ export class UserAPI extends Table {
     // endpoint: /users/id
     async DELETE(endpoint: string = "users/1") {
         try {
-            const JSON = await api.delete(endpoint);
+            await api.delete(endpoint);
             console.log("Удаление произошло успешно.")
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -163,7 +163,7 @@ export class GameSessionAPI extends Table {
     // endpoint: /sessions/.  JSON дата. Интерфейс указан свыше.
     async POST(endpoint: string = "/sessions/", data: GameSessionCreate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -206,7 +206,7 @@ export class GameSessionAPI extends Table {
     // endpoint: /sessions/id
     async PATCH(endpoint: string = "/sessions/1", data: GameSessionUpdate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -225,7 +225,7 @@ export class GameSessionAPI extends Table {
     // endpoint: /sessions/id
     async DELETE(endpoint: string = "/sessions/1") {
         try {
-            const JSON = await api.delete(endpoint);
+            await api.delete(endpoint);
             console.log("Удаление произошло успешно.")
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -248,7 +248,7 @@ export class NotificationAPI extends Table {
 
     async POST(endpoint: string = "/notifications/", data: NotificationCreate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -286,7 +286,7 @@ export class NotificationAPI extends Table {
 
     async PATCH(endpoint: string = "/notifications/1", data: NotificationUpdate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -304,7 +304,7 @@ export class NotificationAPI extends Table {
 
     async DELETE(endpoint: string = "/notifications/1") {
         try {
-            const JSON = await api.delete(endpoint);
+            await api.delete(endpoint);
             console.log("Удаление произошло успешно.")
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -326,7 +326,7 @@ export class ReportAPI extends Table {
     // endpoint: /reports/
     async POST(endpoint: string = "/reports/", data: ReportCreate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -364,7 +364,7 @@ export class ReportAPI extends Table {
 
     async PATCH(endpoint: string = "/reports/1", data: ReportUpdate) {
         try {
-            const JSON = await api.post(endpoint, data);
+            await api.post(endpoint, data);
 
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
@@ -382,7 +382,7 @@ export class ReportAPI extends Table {
 
     async DELETE(endpoint: string = "/reports/1") {
         try {
-            const JSON = await api.delete(endpoint);
+            await api.delete(endpoint);
             console.log("Удаление произошло успешно.")
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
