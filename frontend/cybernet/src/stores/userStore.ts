@@ -1,6 +1,7 @@
 import { defineStore } from "pinia"
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import type { GameMode, UserRole } from "../types/models"
+import { scenarios } from "../data/scenarios"
 
 export const useUserStore = defineStore('user', () => {
     const role = ref<UserRole | null>(null)
@@ -9,10 +10,17 @@ export const useUserStore = defineStore('user', () => {
     const errorsCount = ref<number>(0)
     const startTime = ref<number>(0)
     const completionTime = ref<string>('00:00:00')
-    
+    const currentLevel = ref<number>(1)
+
+    const totalLevels = computed(() => {
+        if (!role.value)
+            return 0
+        return scenarios.filter(s => s.role === role.value).length
+    })    
 
     function setRole(newRole: UserRole){
         role.value = newRole
+        currentLevel.value = 1
     }
 
     function setMode(newMode: GameMode){
@@ -27,8 +35,17 @@ export const useUserStore = defineStore('user', () => {
         errorsCount.value++
     }
 
+    function nextLevel() {
+        currentLevel.value++
+    }
+
+    function resetLevel() {
+        currentLevel.value = 1
+    }
+
     function startGameTimer() {
         errorsCount.value = 0
+        currentLevel.value = 1
         startTime.value = Date.now()
     }
 
@@ -50,6 +67,7 @@ export const useUserStore = defineStore('user', () => {
         role.value = null
         mode.value = null
         userName.value = 'Игрок'
+        currentLevel.value = 1
     }
 
     return {
@@ -62,8 +80,12 @@ export const useUserStore = defineStore('user', () => {
         reset,
         errorsCount,
         completionTime,
+        currentLevel,
+        totalLevels,
         addError,
         startGameTimer,
-        stopGameTimer
+        stopGameTimer,
+        nextLevel,
+        resetLevel
     }
 })

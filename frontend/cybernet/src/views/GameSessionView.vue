@@ -29,8 +29,8 @@
             <h2>Сценарий не найден! Выберите роль заново.</h2>
         </div>
 
-        <div v-if="selectedVariantIndex !== null" class="feedback-block">
-            <p class="feedback-text">{{ currentScenario.variants[selectedVariantIndex].explanation }}</p>
+        <div v-if="currentScenario && selectedVariantIndex !== null" class="feedback-block">
+            <p class="feedback-text">{{ currentExplanation }}</p>
             <button class="next-btn" @click="handleNext">Далее</button>
         </div>
 
@@ -52,18 +52,25 @@
 </template>
 
 <script setup lang="ts">
+import { useSettingsStore } from '../stores/settingsStore'
+import {
+    sessionsApi,
+    gameModeNumber,
+    difficultyNumber,
+    formatCompletionTime,
+} from '../API/sessions'
+
+const settingsStore = useSettingsStore()
+let startMs = 0
+
 import { computed, onMounted, ref } from 'vue'
 import { useUserStore } from '../stores/userStore'
 import { scenarios } from '../data/scenarios'
-import { notifications } from '../data/notifications'
 
 const showHint = ref(false)
 
 const currentHint = computed(() => {
-    if (!userStore.role)
-    return ''
-    const hint = notifications.find(n => n.role === userStore.role)
-    return hint ? hint.message: 'Подсказка не найдена!'
+    return currentScenario.value?.hint ?? 'Подсказка не найдена!'
 })
 
 const userStore = useUserStore()
@@ -73,24 +80,33 @@ const roleScenarios = computed(() => {
 })
 
 const currentScenario = computed (() => {
-    return roleScenarios.value[0]
+    return roleScenarios.value.find(s => s.level === userStore.currentLevel)
 })
 
 const displayedText = ref('')
 const isTyping = ref(false)
 
+let typingInterval: ReturnType<typeof setInterval> | null = null
+
 function startTyping(text: string) {
+    if (typingInterval) {
+        clearInterval(typingInterval)
+        typingInterval = null
+    }
+
     displayedText.value = ''
     isTyping.value = true
     let i = 0
 
-    const interval = setInterval(() => {
+    typingInterval = setInterval(() => {
         if (i < text.length) {
             displayedText.value += text[i]
             i++
-        }
-        else {
-            clearInterval(interval)
+        } else {
+            if (typingInterval) {
+                clearInterval(typingInterval)
+                typingInterval = null
+            }
             isTyping.value = false
         }
     }, 50)
@@ -99,19 +115,28 @@ function startTyping(text: string) {
 onMounted(() => {
     if (currentScenario.value) {
         userStore.startGameTimer()
+        startMs = Date.now()
         startTyping(currentScenario.value.situation)
     }
 })
 
 const selectedVariantIndex = ref<number | null>(null)
 
+const currentExplanation = computed(() => {
+    if (!currentScenario.value || selectedVariantIndex.value === null)
+        return ''
+    return currentScenario.value.variants[selectedVariantIndex.value]?.explanation ?? ''
+})
+
 function handleAnswer(index: number) {
     if (selectedVariantIndex.value !== null)
-    return
+        return
+    if (!currentScenario.value)
+        return
 
-selectedVariantIndex.value = index
+    selectedVariantIndex.value = index
 
-const isCorrect = currentScenario.value.variants[index].correct
+    const isCorrect = currentScenario.value.variants[index].correct
     if (!isCorrect) {
         userStore.addError()
     }
@@ -121,9 +146,45 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-function handleNext() {
-    userStore.stopGameTimer()
-    router.push('/result')
+async function handleNext() {
+    if (!currentScenario.value)
+        return
+
+    if (userStore.currentLevel < userStore.totalLevels) {
+        userStore.nextLevel()
+        selectedVariantIndex.value = null
+        showHint.value = false
+
+        const nextScenario = roleScenarios.value.find(
+            s => s.level === userStore.currentLevel
+        )
+        if (nextScenario) {
+            startTyping(nextScenario.situation)
+        } else {
+            displayedText.value = ''
+        }
+    } else {
+        userStore.stopGameTimer()
+
+        const score = Math.max(
+            0,
+            1000 + userStore.currentLevel * 200 - userStore.errorsCount * 100
+        )
+
+        await sessionsApi.POST('/sessions/', {
+            game_mode: gameModeNumber.story,
+            level_id: userStore.currentLevel,
+            difficulty: difficultyNumber[settingsStore.difficulty] ?? 2,
+            location: 'сценарий',
+            result: 1,
+            completion_time: formatCompletionTime(Date.now() - startMs),
+            error_count: userStore.errorsCount,
+            score,
+            achievements: userStore.errorsCount === 0 ? 'Без ошибок' : '',
+        })
+
+        router.push('/result')
+    }
 }
 </script>
 

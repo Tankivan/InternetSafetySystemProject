@@ -38,5 +38,6 @@ export interface Scenario
     role: UserRole
     level: number
     situation: string
+    hint: string
     variants: Variant[]
 }
