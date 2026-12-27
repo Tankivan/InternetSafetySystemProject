@@ -261,6 +261,7 @@ async function handleNext() {
     background: #ffffff;
     border: 2px solid #000;
     border-radius: 50px;
+    color: black;
     padding: 12px 35px;
     font-size: 22px;
     font-family: inherit;
@@ -315,7 +316,7 @@ async function handleNext() {
     padding: 10px 30px;
     font-size: 18px;
     background: #000;
-    color: #fff;
+    color: #ffffff;
     border: none;
     border-radius: 30px;
     cursor: pointer;
@@ -369,6 +370,7 @@ async function handleNext() {
 .hint-btn {
     background: #fff;
     border: 2px solid #000;
+    color: black;
     border-radius: 30px;
     padding: 10px 20px;
     font-size: 18px;

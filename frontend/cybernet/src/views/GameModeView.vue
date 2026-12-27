@@ -77,6 +77,7 @@ function selectMode(mode: GameMode) {
 .title {
     font-size: 45px;
     font-weight: 900; 
+    color: black;
     margin-top: -29px;   
     margin-bottom: 20px;
     letter-spacing: 1px;

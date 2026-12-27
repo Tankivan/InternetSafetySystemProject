@@ -197,6 +197,7 @@ function goToMenu() {
 .page-title {
     font-size: 48px;
     font-weight: 900;
+    color: black;
     margin: 20px 0 0 0;
     text-align: center;
     flex-grow: 1;

@@ -101,6 +101,7 @@ function goToMenu() {
 .title {
     font-size: 48px;
     font-weight: 900;
+    color: black;
     font-style: italic;
     margin: 0 0 10px 0;
 }
@@ -145,6 +146,7 @@ function goToMenu() {
 .link-btn {
     padding: 0;
     font-size: inherit;
+    color: black;
     font-weight: inherit;
     font-family: inherit;
     font-style: inherit;

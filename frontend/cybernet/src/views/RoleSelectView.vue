@@ -54,6 +54,7 @@ function selectRole(role: UserRole) {
 .title {
     font-size: 64px;
     font-weight: 900;
+    color: black;
     margin-bottom: 120px;
     letter-spacing: 1px;
 }

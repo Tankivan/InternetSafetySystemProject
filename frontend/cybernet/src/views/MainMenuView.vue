@@ -73,6 +73,7 @@ function settings(){
 .title {
     font-size: 64px;
     font-weight: 900;
+    color: black;
     margin-bottom: 80px;
     letter-spacing: 2px;
 }
