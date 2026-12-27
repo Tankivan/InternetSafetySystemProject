@@ -3,24 +3,24 @@
      <img src="../assets/icons/circuit3.png" alt="" class="circuit3-bg" />
 
      <div class="content">
-        <div v-if="currentScenario" class="game-content">            
-        
+        <div v-if="currentScenario" class="game-content">
+
         <div class="speech-bubble">
             <div class="situation-text">{{ displayedText }}<span v-if="isTyping" class="cursor">|</span>
-            </div>        
+            </div>
         </div>
 
         <div class="typing-label" v-show="isTyping">Печатает...</div>
 
         <div class="variants">
-            <button v-for="(variant, index) in currentScenario.variants" :key="index" class="variant-btn" 
+            <button v-for="(variant, index) in currentScenario.variants" :key="index" class="variant-btn"
             :class="{
                 'correct': selectedVariantIndex !== null && variant.correct,
                 'wrong': selectedVariantIndex === index && !variant.correct,
                 'disable': selectedVariantIndex !== null
             }"
             :disabled="selectedVariantIndex !== null"
-            @click="handleAnswer(index)">{{ variant.text }}            
+            @click="handleAnswer(index)">{{ variant.text }}
             </button>
         </div>
     </div>
@@ -172,6 +172,7 @@ async function handleNext() {
         )
 
         await sessionsApi.POST('/sessions/', {
+            user_id: userStore.userId ?? undefined,       // <-- добавлено
             game_mode: gameModeNumber.story,
             level_id: userStore.currentLevel,
             difficulty: difficultyNumber[settingsStore.difficulty] ?? 2,
@@ -192,7 +193,7 @@ async function handleNext() {
 .game-page {
     height: 100vh;
     background: #ffffff;
-    display: flex;    
+    display: flex;
     align-items: center;
     justify-content: center;
     font-family: Arial, sans-serif;
@@ -209,14 +210,14 @@ async function handleNext() {
     margin-left: 250px;
 }
 
-.speech-bubble {  
-    border: 3px solid #000; 
-    border-radius: 40px; 
-    padding: 15px 30px;    
-    margin-bottom: 15px;   
-    display: inline-block;  
+.speech-bubble {
+    border: 3px solid #000;
+    border-radius: 40px;
+    padding: 15px 30px;
+    margin-bottom: 15px;
+    display: inline-block;
     width: 500px;
-    box-sizing: border-box;  
+    box-sizing: border-box;
     position: relative;
     top: -60px;
     z-index: 1;

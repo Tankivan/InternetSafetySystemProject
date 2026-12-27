@@ -22,8 +22,9 @@ import type { UserRole } from '../types/models'
 const router = useRouter()
 const userStore = useUserStore()
 
-function selectRole(role: UserRole) {
+async function selectRole(role: UserRole) {
     userStore.setRole(role)
+    await userStore.createUserOnBackend()
     router.push('/mode')
 }
 </script>

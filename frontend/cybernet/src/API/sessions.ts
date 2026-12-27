@@ -1,6 +1,10 @@
 import { GameSessionAPI } from './BackendImplementation'
 import type { GameMode } from '../types/models'
 
+import { UserAPI } from './BackendImplementation'
+
+export const usersApi = new UserAPI()
+
 // Единственный экземпляр API-класса на всё приложение
 export const sessionsApi = new GameSessionAPI()
 

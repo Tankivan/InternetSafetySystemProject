@@ -69,31 +69,27 @@ abstract class Table {
     abstract GET(endpoint: string): any;
     abstract PATCH(endpoint: string, data: any): any;
     abstract DELETE(endpoint: string): any;
-
-
-
 }
 
 export class UserAPI extends Table {
 
     // JSON дата. Смотреть интерфейс выше. endpoint: /users
-    async POST(endpoint: string = "/users/1", data: UserCreate) {
+    // <-- изменено: теперь возвращает response.data (созданного пользователя с id)
+    async POST(endpoint: string = "/users/", data: UserCreate) {
         try {
-            await api.post(endpoint, data);
-
+            const response = await api.post(endpoint, data);
+            return response.data;
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
+            return null;
         }
-
     }
 
     // endpoint : /users/ или /users/id, если нужен определённый пользователь.
@@ -114,25 +110,20 @@ export class UserAPI extends Table {
                 return "ERROR";
             }
         }
-
-
     }
 
     // endpoint: /users/id. Интерфейс указан свыше.
     async PATCH(endpoint: string = "/users/1", data: UserUpdate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -147,11 +138,9 @@ export class UserAPI extends Table {
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -164,20 +153,16 @@ export class GameSessionAPI extends Table {
     async POST(endpoint: string = "/sessions/", data: GameSessionCreate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
-
     }
 
     // /sessions/ : выводит все сессии
@@ -199,25 +184,20 @@ export class GameSessionAPI extends Table {
                 return "ERROR";
             }
         }
-
-
     }
 
     // endpoint: /sessions/id
     async PATCH(endpoint: string = "/sessions/1", data: GameSessionUpdate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -232,37 +212,31 @@ export class GameSessionAPI extends Table {
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
-
 }
 
 export class NotificationAPI extends Table {
 
-
     async POST(endpoint: string = "/notifications/", data: NotificationCreate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
+
     // endpoint: /notifications/ : все уведомления
     // endpoint: /notifications/id : конкретное уведомление.
     // endpoint: notifications/?session_id=id : все уведомления из указанной сессии
@@ -287,17 +261,14 @@ export class NotificationAPI extends Table {
     async PATCH(endpoint: string = "/notifications/1", data: NotificationUpdate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -311,11 +282,9 @@ export class NotificationAPI extends Table {
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -327,17 +296,14 @@ export class ReportAPI extends Table {
     async POST(endpoint: string = "/reports/", data: ReportCreate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -365,17 +331,14 @@ export class ReportAPI extends Table {
     async PATCH(endpoint: string = "/reports/1", data: ReportUpdate) {
         try {
             await api.post(endpoint, data);
-
         }
         catch (err)// если будет ошибка, код ошибки выводится в консоль.
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }
@@ -389,11 +352,9 @@ export class ReportAPI extends Table {
         {
             if (axios.isAxiosError(err)) {
                 console.log(err.response?.data?.message ?? err.message);
-
             }
             else {
                 console.log("Непредвиденная ошибка");
-
             }
         }
     }

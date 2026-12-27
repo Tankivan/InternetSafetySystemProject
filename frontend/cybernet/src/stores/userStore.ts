@@ -2,6 +2,8 @@ import { defineStore } from "pinia"
 import { computed, ref } from "vue"
 import type { GameMode, UserRole } from "../types/models"
 import { scenarios } from "../data/scenarios"
+import { usersApi } from "../API/users"                 // <-- добавлено
+import { useSettingsStore } from "./settingsStore"      // <-- добавлено
 
 export const useUserStore = defineStore('user', () => {
     const role = ref<UserRole | null>(null)
@@ -11,12 +13,13 @@ export const useUserStore = defineStore('user', () => {
     const startTime = ref<number>(0)
     const completionTime = ref<string>('00:00:00')
     const currentLevel = ref<number>(1)
+    const userId = ref<number | null>(null)              // <-- добавлено
 
     const totalLevels = computed(() => {
         if (!role.value)
             return 0
         return scenarios.filter(s => s.role === role.value).length
-    })    
+    })
 
     function setRole(newRole: UserRole){
         role.value = newRole
@@ -63,11 +66,30 @@ export const useUserStore = defineStore('user', () => {
         completionTime.value = `${h}:${m}:${s}`
     }
 
+    // <-- добавлено: создание пользователя на бэкенде
+    async function createUserOnBackend() {
+        if (userId.value !== null) return          // уже создан — не дублируем
+        if (!role.value) return                    // роль ещё не выбрана
+
+        const settingsStore = useSettingsStore()
+        const data = await usersApi.POST('/users/', {
+            user_name: settingsStore.userName,
+            role: role.value,
+            rank: 'novice',
+        })
+        // Если бэкенд возвращает поле user_id вместо id — поправьте здесь
+        const id = data?.user_id ?? data?.id
+        if (typeof id === 'number') {
+            userId.value = id
+        }
+    }
+
     function reset() {
         role.value = null
         mode.value = null
         userName.value = 'Игрок'
         currentLevel.value = 1
+        userId.value = null                        // <-- добавлено
     }
 
     return {
@@ -86,6 +108,8 @@ export const useUserStore = defineStore('user', () => {
         startGameTimer,
         stopGameTimer,
         nextLevel,
-        resetLevel
+        resetLevel,
+        userId,                                    // <-- добавлено
+        createUserOnBackend,                       // <-- добавлено
     }
 })

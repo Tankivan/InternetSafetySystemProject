@@ -55,10 +55,23 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { minigames } from '../data/minigames'
 import { useMinigamesStore } from '../stores/minigamesStore'
+import { useUserStore } from '../stores/userStore'
+import { useSettingsStore } from '../stores/settingsStore'
+import {
+    sessionsApi,
+    gameModeNumber,
+    difficultyNumber,
+    formatCompletionTime,
+} from '../API/sessions'
+
+const userStore = useUserStore()
+const settingsStore = useSettingsStore()
 
 const route = useRoute()
 const router = useRouter()
 const store = useMinigamesStore()
+
+let startMs = 0
 
 const gameId = Number(route.params.id)
 const game = minigames.find(g => g.id === gameId)
@@ -70,7 +83,8 @@ const blankAnswers = reactive<Record<number, number>>({})
 
 onMounted(() => {
     if (game) store.setInProgress(game.id)
-    // TODO: backend — загрузить задания игры по id 
+    startMs = Date.now()
+    // TODO: backend — загрузить задания игры по id
 })
 
 const currentItem = computed(() => {
@@ -116,9 +130,23 @@ function finishBlanks() {
     done(score)
 }
 
-function done(score: number) {
+// <-- изменено: async + отправка сессии с user_id
+async function done(score: number) {
     if (!game) return
-    // TODO: backend — отправить результат мини-игры
+
+    await sessionsApi.POST('/sessions/', {
+        user_id: userStore.userId ?? undefined,
+        game_mode: gameModeNumber.minigame,
+        level_id: game.id,
+        difficulty: difficultyNumber[settingsStore.difficulty] ?? 2,
+        location: 'мини-игра',
+        result: 1,
+        completion_time: formatCompletionTime(Date.now() - startMs),
+        error_count: userStore.errorsCount,
+        score,
+        achievements: '',
+    })
+
     store.finish(game.id, score)
     exit()
 }
