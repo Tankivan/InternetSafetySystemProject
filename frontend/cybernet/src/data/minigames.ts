@@ -26,7 +26,7 @@ export interface Minigame {
 export const minigames: Minigame[] = [
     {
         id: 1,
-        title: 'Поиск угроз на скриншоте',
+        title: 'Поиск угроз из списка',
         data: {
             type: 'find',
             items: [

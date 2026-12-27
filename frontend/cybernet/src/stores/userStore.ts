@@ -2,8 +2,10 @@ import { defineStore } from "pinia"
 import { computed, ref } from "vue"
 import type { GameMode, UserRole } from "../types/models"
 import { scenarios } from "../data/scenarios"
-import { usersApi } from "../API/users"                 // <-- добавлено
-import { useSettingsStore } from "./settingsStore"      // <-- добавлено
+import { usersApi } from "../API/users"
+import { useSettingsStore } from "./settingsStore"
+
+const USER_ID_KEY = 'user-id'                              // <-- добавлено
 
 export const useUserStore = defineStore('user', () => {
     const role = ref<UserRole | null>(null)
@@ -13,7 +15,7 @@ export const useUserStore = defineStore('user', () => {
     const startTime = ref<number>(0)
     const completionTime = ref<string>('00:00:00')
     const currentLevel = ref<number>(1)
-    const userId = ref<number | null>(null)              // <-- добавлено
+    const userId = ref<number | null>(null)
 
     const totalLevels = computed(() => {
         if (!role.value)
@@ -24,6 +26,12 @@ export const useUserStore = defineStore('user', () => {
     function setRole(newRole: UserRole){
         role.value = newRole
         currentLevel.value = 1
+
+        // <-- сбрасываем предыдущего пользователя при смене роли
+        if (userId.value !== null) {
+            userId.value = null
+            localStorage.removeItem(USER_ID_KEY)
+        }
     }
 
     function setMode(newMode: GameMode){
@@ -66,21 +74,28 @@ export const useUserStore = defineStore('user', () => {
         completionTime.value = `${h}:${m}:${s}`
     }
 
-    // <-- добавлено: создание пользователя на бэкенде
     async function createUserOnBackend() {
         if (userId.value !== null) return          // уже создан — не дублируем
         if (!role.value) return                    // роль ещё не выбрана
 
         const settingsStore = useSettingsStore()
+
+        // <-- очистка имени от управляющих символов и лишних пробелов
+        const cleanName = settingsStore.userName
+            .replace(/[\u0000-\u001F\u007F]/g, '')
+            .trim()
+            .slice(0, 20) || 'Игрок'
+
         const data = await usersApi.POST('/users/', {
-            user_name: settingsStore.userName,
+            user_name: cleanName,
             role: role.value,
             rank: 'novice',
         })
-        // Если бэкенд возвращает поле user_id вместо id — поправьте здесь
+
         const id = data?.user_id ?? data?.id
         if (typeof id === 'number') {
             userId.value = id
+            localStorage.setItem(USER_ID_KEY, String(id))     // <-- сохраняем
         }
     }
 
@@ -89,8 +104,13 @@ export const useUserStore = defineStore('user', () => {
         mode.value = null
         userName.value = 'Игрок'
         currentLevel.value = 1
-        userId.value = null                        // <-- добавлено
+        userId.value = null
+        localStorage.removeItem(USER_ID_KEY)
     }
+
+    // <-- восстановление userId при загрузке
+    const savedId = localStorage.getItem(USER_ID_KEY)
+    if (savedId) userId.value = Number(savedId)
 
     return {
         role,
@@ -109,7 +129,7 @@ export const useUserStore = defineStore('user', () => {
         stopGameTimer,
         nextLevel,
         resetLevel,
-        userId,                                    // <-- добавлено
-        createUserOnBackend,                       // <-- добавлено
+        userId,
+        createUserOnBackend,
     }
 })

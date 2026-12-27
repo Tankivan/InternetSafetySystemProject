@@ -325,6 +325,7 @@ function goToMenu() {
 .history-title {
     border-bottom: 2px solid #000;
     padding: 15px;
+    color: black;
     text-align: center;
     font-size: 22px;
     font-weight: normal;

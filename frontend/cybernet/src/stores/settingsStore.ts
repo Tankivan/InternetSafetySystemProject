@@ -28,7 +28,8 @@ export const useSettingsStore = defineStore('settings', () => {
     }
 
     function setUserName(name: string) {
-        userName.value = name
+        // <-- очистка от управляющих символов
+        userName.value = name.replace(/[\u0000-\u001F\u007F]/g, '')
         save()
     }
 

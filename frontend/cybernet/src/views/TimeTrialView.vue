@@ -52,9 +52,17 @@ import { computed, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { scenarios } from '../data/scenarios'
 import { useUserStore } from '../stores/userStore'
+import { useSettingsStore } from '../stores/settingsStore'
+import {
+    sessionsApi,
+    gameModeNumber,
+    difficultyNumber,
+    formatCompletionTime,
+} from '../API/sessions'
 
 const router = useRouter()
 const userStore = useUserStore()
+const settingsStore = useSettingsStore()
 
 const difficulties = ['10-14 лет', '15-18 лет', '18+', '60+']
 const startSeconds = 90
@@ -65,7 +73,8 @@ const secondsLeft = ref(startSeconds)
 const currentIndex = ref(0)
 const score = ref(0)
 let interval: ReturnType<typeof setInterval> | null = null
-// TODO: backend — получить лучшее время и рекорд
+let startMs = 0
+
 const bestTime = ref<number | null>(loadNumber('timetrial-best'))
 const record = ref<number>(loadNumber('timetrial-record') ?? 0)
 
@@ -98,7 +107,8 @@ function start() {
     secondsLeft.value = startSeconds
     currentIndex.value = 0
     score.value = 0
-    userStore.startGameTimer()          // сбрасывает ошибки и запускает замер времени
+    userStore.startGameTimer()
+    startMs = Date.now()
     interval = setInterval(() => {
         secondsLeft.value--
         if (secondsLeft.value <= 0) finish(false)
@@ -111,22 +121,34 @@ function answer(variantIndex: number) {
     if (q.variants[variantIndex].correct) {
         score.value += 100
     } else {
-        userStore.addError()            // ошибка попадёт в errorsCount
+        userStore.addError()
     }
     currentIndex.value++
     if (currentIndex.value >= questions.value.length) finish(true)
 }
 
-function finish(completed: boolean) {
+// <-- изменено: async + отправка сессии с user_id
+async function finish(completed: boolean) {
     if (interval) clearInterval(interval)
     interval = null
 
-    userStore.stopGameTimer()           // время попадёт в completionTime
+    userStore.stopGameTimer()
 
     const timeUsed = startSeconds - Math.max(0, secondsLeft.value)
-    // TODO: backend — отправить результат испытания
-    
-    // Рекорды испытания храним отдельно в localStorage
+
+    await sessionsApi.POST('/sessions/', {
+        user_id: userStore.userId ?? undefined,
+        game_mode: gameModeNumber.time,
+        level_id: level.value,
+        difficulty: difficultyNumber[settingsStore.difficulty] ?? 2,
+        location: 'испытание на время',
+        result: completed ? 1 : 0,
+        completion_time: formatCompletionTime(Date.now() - startMs),
+        error_count: userStore.errorsCount,
+        score: score.value,
+        achievements: '',
+    })
+
     if (completed) {
         if (bestTime.value === null || timeUsed < bestTime.value) {
             bestTime.value = timeUsed
